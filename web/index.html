@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Baby Head Segmentation - ONNX Web Demo</title>
+    <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web/dist/ort.min.js"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Head Segmentation</h1>
+            <p>Real-time Image Segmentation</p>
+        </div>
+        
+        <div class="config-section" style="display: none;">
+            <h4>Model Configuration</h4>
+            <div class="config-grid">
+                <div class="config-item">
+                    <label for="modelPath">ONNX Model Path:</label>
+                    <input type="text" id="modelPath" value="./model_weights_best.onnx" placeholder="Enter ONNX model file path">
+                </div>
+                <div class="config-item">
+                    <label for="inputWidth">Input Width:</label>
+                    <input type="number" id="inputWidth" value="512" min="1">
+                </div>
+                <div class="config-item">
+                    <label for="inputHeight">Input Height:</label>
+                    <input type="number" id="inputHeight" value="512" min="1">
+                </div>
+                <div class="config-item">
+                    <label for="inputChannels">Input Channels:</label>
+                    <input type="number" id="inputChannels" value="3" min="1" max="4">
+                </div>
+            </div>
+            <div class="button-group">
+                <button class="btn btn-primary" onclick="initModel()">Load Model</button>
+                <button class="btn btn-secondary" onclick="resetConfig()">Reset Config</button>
+            </div>
+        </div>
+        
+        <div class="model-info" id="modelInfo" style="display: none;">
+            <h4>Model Information</h4>
+            <div class="info-grid" id="modelInfoContent">
+                <!-- Model information will be displayed here -->
+            </div>
+        </div>
+        
+        <div class="main-content">
+            <div class="section input-section">
+                <h3>Original Image</h3>
+                <div class="file-input-wrapper">
+                    <input type="file" id="imageInput" class="file-input" accept="image/*">
+                    <label for="imageInput" class="file-input-label">Select Image</label>
+                </div>
+                <div class="canvas-container">
+                    <canvas id="inputCanvas" width="512" height="512"></canvas>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="predictBtn" onclick="predict()" disabled>Segment</button>
+                    <button class="btn btn-secondary" onclick="loadSampleImage()">Sample</button>
+                </div>
+            </div>
+            
+            <div class="section output-section">
+                <h3>Result</h3>
+                <div class="placeholder-area"></div>
+                <div class="canvas-container">
+                    <canvas id="outputCanvas" width="512" height="512"></canvas>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-secondary" onclick="downloadResult()">Download Result</button>
+                    <button class="btn btn-secondary" onclick="clearCanvas()">Clear</button>
+                </div>
+                <div class="status" id="status">Please load the model first, then select an image file</div>
+            </div>
+        </div>
+        
+        <div class="performance-section">
+            <h4>Performance</h4>
+            <div class="performance-grid">
+                <div class="performance-item">
+                    <span class="performance-label">Inference:</span>
+                    <span class="performance-value" id="inferenceTime">-</span>
+                </div>
+                <div class="performance-item">
+                    <span class="performance-label">Preprocessing:</span>
+                    <span class="performance-value" id="preprocessTime">-</span>
+                </div>
+                <div class="performance-item">
+                    <span class="performance-label">Postprocessing:</span>
+                    <span class="performance-value" id="postprocessTime">-</span>
+                </div>
+                <div class="performance-item">
+                    <span class="performance-label">Total:</span>
+                    <span class="performance-value" id="totalTime">-</span>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="app.js"></script>
+</body>
+</html>

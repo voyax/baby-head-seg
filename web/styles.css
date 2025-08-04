@@ -1,0 +1,480 @@
+/* 全局样式 */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: #ffffff;
+    min-height: 100vh;
+    padding: 0;
+    line-height: 1.6;
+    color: #222;
+    margin: 0;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: transparent;
+    overflow: visible;
+    padding: 40px 20px;
+}
+
+/* 头部样式 */
+.header {
+    background: transparent;
+    color: #000;
+    padding: 0 0 40px 0;
+    text-align: left;
+    border-bottom: 1px solid #a2a9b1;
+    margin-bottom: 40px;
+}
+
+.header h1 {
+    font-size: 2.2em;
+    margin-bottom: 8px;
+    font-weight: 400;
+    font-family: 'Linux Libertine', Georgia, Times, serif;
+}
+
+.header p {
+    font-size: 0.9em;
+    color: #54595d;
+    margin: 0;
+}
+
+/* 配置区域 */
+.config-section {
+    background: #f8f9fa;
+    padding: 15px;
+    border-bottom: 1px solid #e9ecef;
+}
+
+.config-section h4 {
+    color: #212529;
+    margin-bottom: 10px;
+    font-size: 1em;
+    font-weight: 500;
+}
+
+.config-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 10px;
+}
+
+.config-item {
+    background: white;
+    padding: 8px;
+    border-radius: 3px;
+    border: 1px solid #e9ecef;
+}
+
+.config-item label {
+    display: block;
+    font-weight: 400;
+    color: #495057;
+    margin-bottom: 3px;
+    font-size: 0.8em;
+}
+
+.config-item input {
+    width: 100%;
+    padding: 6px 8px;
+    border: 1px solid #ced4da;
+    border-radius: 3px;
+    font-size: 0.85em;
+    background: white;
+}
+
+.config-item input:focus {
+    outline: none;
+    border-color: #007bff;
+    box-shadow: 0 0 0 2px rgba(0, 123, 255, 0.1);
+}
+
+/* 主要内容区域 */
+.main-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 60px;
+    padding: 0;
+    align-items: start;
+    margin-bottom: 40px;
+}
+
+.section {
+    background: transparent;
+    padding: 0;
+    border: none;
+}
+
+.section h3 {
+    color: #000;
+    margin-bottom: 20px;
+    font-size: 1.3em;
+    font-weight: 400;
+    text-align: left;
+    border-bottom: 1px solid #a2a9b1;
+    padding-bottom: 8px;
+    line-height: 1.3;
+}
+
+/* 文件输入样式 */
+.file-input-wrapper {
+    position: relative;
+    display: block;
+    text-align: left;
+    margin-bottom: 20px;
+    height: 40px;
+}
+
+/* 占位区域 */
+.placeholder-area {
+    height: 40px;
+    margin-bottom: 20px;
+}
+
+.file-input {
+    position: absolute;
+    opacity: 0;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+}
+
+.file-input-label {
+    display: inline-block;
+    padding: 8px 12px;
+    background: #0645ad;
+    color: white;
+    border: 1px solid #0645ad;
+    border-radius: 2px;
+    cursor: pointer;
+    font-weight: 400;
+    font-size: 0.9em;
+    text-decoration: none;
+}
+
+.file-input-label:hover {
+    background: #0b0080;
+    border-color: #0b0080;
+}
+
+/* 画布容器 */
+.canvas-container {
+    text-align: left;
+    margin: 20px 0;
+    background: transparent;
+    padding: 0;
+    border: none;
+}
+
+canvas {
+    border: 1px solid #a2a9b1;
+    border-radius: 2px;
+    max-width: 100%;
+    height: auto;
+    background: white;
+    display: block;
+}
+
+/* 按钮样式 */
+.button-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+    justify-content: flex-start;
+    min-height: 40px;
+    align-items: center;
+}
+
+.btn {
+    padding: 8px 12px;
+    border: 1px solid #a2a9b1;
+    border-radius: 2px;
+    cursor: pointer;
+    font-weight: 400;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    font-size: 0.9em;
+    min-width: 80px;
+    background: #f8f9fa;
+    color: #222;
+}
+
+.btn-primary {
+    background: #0645ad;
+    color: white;
+    border-color: #0645ad;
+}
+
+.btn-primary:hover {
+    background: #0b0080;
+    border-color: #0b0080;
+}
+
+.btn-secondary {
+    background: #f8f9fa;
+    color: #222;
+    border-color: #a2a9b1;
+}
+
+.btn-secondary:hover {
+    background: #e9ecef;
+    border-color: #6c757d;
+}
+
+.btn:disabled {
+    background: #6c757d;
+    color: #fff;
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* 状态显示 */
+.status {
+    padding: 12px 0;
+    margin-top: 20px;
+    font-weight: 400;
+    font-size: 0.9em;
+    text-align: left;
+    border: none;
+    background: transparent;
+}
+
+.status.loading {
+    color: #ac6600;
+}
+
+.status.success {
+    color: #00af00;
+}
+
+.status.error {
+    color: #d33;
+}
+
+/* 模型信息 */
+.model-info {
+    background: transparent;
+    padding: 15px 20px;
+    margin: 15px 0;
+    border: none;
+    display: none;
+}
+
+.model-info h4 {
+    color: #212529;
+    margin-bottom: 10px;
+    font-size: 1em;
+    font-weight: 600;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    padding: 4px 0;
+    font-size: 0.85em;
+}
+
+.info-label {
+    font-weight: 500;
+    color: #495057;
+}
+
+.info-value {
+    color: #6c757d;
+    text-align: right;
+    max-width: 60%;
+    word-break: break-all;
+}
+
+/* 性能统计 */
+.performance-section {
+    background: transparent;
+    padding: 0;
+    margin: 40px 0 0 0;
+    border-top: 1px solid #a2a9b1;
+    padding-top: 20px;
+}
+
+.performance-section h4 {
+    color: #000;
+    margin-bottom: 16px;
+    font-size: 1.3em;
+    font-weight: 400;
+    text-align: left;
+}
+
+.performance-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+    gap: 16px;
+}
+
+.performance-item {
+    background: transparent;
+    padding: 0;
+    text-align: left;
+    border: none;
+}
+
+.performance-label {
+    display: block;
+    font-weight: 400;
+    color: #54595d;
+    font-size: 0.9em;
+    margin-bottom: 4px;
+}
+
+.performance-value {
+    display: block;
+    font-size: 1.1em;
+    font-weight: 400;
+    color: #000;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    .container {
+        padding: 20px 15px;
+    }
+    
+    .main-content {
+        grid-template-columns: 1fr;
+        gap: 40px;
+    }
+    
+    .header h1 {
+        font-size: 1.8em;
+    }
+    
+    .section h3 {
+        font-size: 1.2em;
+    }
+    
+    .config-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .button-group {
+        flex-direction: row;
+        justify-content: flex-start;
+    }
+    
+    .performance-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 480px) {
+    .container {
+        padding: 15px 10px;
+    }
+    
+    .header h1 {
+        font-size: 1.6em;
+    }
+    
+    .performance-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .button-group {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .btn {
+        width: 100%;
+        max-width: none;
+    }
+}
+
+/* 动画效果 */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.model-info {
+    animation: fadeIn 0.5s ease-out;
+}
+
+/* 加载动画 */
+.loading-spinner {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 3px solid #f3f3f3;
+    border-top: 3px solid #4facfe;
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+    margin-right: 10px;
+}
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+
+/* 工具提示 */
+.tooltip {
+    position: relative;
+    cursor: help;
+}
+
+.tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #333;
+    color: white;
+    padding: 5px 10px;
+    border-radius: 4px;
+    font-size: 0.8em;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transition: all 0.3s ease;
+    z-index: 1000;
+}
+
+.tooltip:hover::after {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* 滚动条样式 */
+::-webkit-scrollbar {
+    width: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+    background: #c1c1c1;
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: #a8a8a8;
+}

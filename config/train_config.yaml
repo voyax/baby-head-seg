@@ -1,0 +1,177 @@
+# Baby head shape segmentation model training configuration
+
+# Data configuration
+data:
+  source_dir: "data/source"  # Source image directory
+  mask_dir: "data/masks"     # Mask directory
+  processed_dir: "data/processed"  # Preprocessed data directory
+
+# Model configuration
+model:
+  architecture: "UNet"        # Model architecture: UNet, UNet++, DeepLabV3, DeepLabV3+, FPN, PSPNet
+  encoder_name: "mobilenet_v2"    # Encoder: resnet34, resnet50, efficientnet-b0, mobilenet_v2, etc.
+  encoder_weights: "imagenet" # Pretrained weights: imagenet, None
+  in_channels: 3              # Input channels
+  classes: 1                  # Output classes
+  activation: "sigmoid"       # Activation function
+  image_size: [512, 512]      # Input image size [height, width] (consistent with quick_test)
+
+# Training configuration
+training:
+  epochs: 100                 # Training epochs
+  batch_size: 2               # Batch size (increased to improve GPU utilization)
+  num_workers: 4               # Data loader worker processes (adjusted to system recommended value)
+  output_dir: "outputs/train" # Output directory
+  save_freq: 10               # Save frequency (save every N epochs)
+  
+  # Optimizer configuration
+  optimizer:
+    type: "AdamW"             # Optimizer type: Adam, AdamW, SGD
+    lr: 0.0001                 # Learning rate
+    weight_decay: 0.0001      # Weight decay (reduced to prevent over-regularization)
+  
+  # Learning rate scheduler configuration
+  scheduler:
+    type: "ReduceLROnPlateau" # Scheduler type: StepLR, ReduceLROnPlateau, CosineAnnealingLR, none
+    factor: 0.5               # Learning rate decay factor
+    patience: 8               # Patience value
+  
+  # Loss function configuration
+  loss:
+    type: "bce_dice"          # Loss type: bce, dice, bce_dice, focal, focal_dice
+    dice_weight: 0.5          # Dice loss weight
+    bce_weight: 0.5           # BCE loss weight
+    focal_alpha: 0.25         # Focal Loss alpha parameter
+    focal_gamma: 2.0          # Focal Loss gamma parameter
+    smooth: 0.000001          # Smoothing parameter
+  
+  # Early stopping configuration
+  early_stopping:
+    enabled: true             # Whether to enable early stopping
+    patience: 20              # Patience value (increased to allow more training)
+    min_delta: 0.0005         # Minimum improvement threshold (reduced to detect smaller improvements)
+  
+  # Gradient clipping
+  gradient_clipping:
+    enabled: true             # Enable gradient clipping
+    max_norm: 1.0             # Maximum gradient norm
+  
+  # Data augmentation configuration
+  augmentation:
+    train:
+      enabled: true           # Enable data augmentation during training
+      probability: 0.8        # Augmentation probability (increased to add data diversity)
+      transforms:
+        # Geometric transformations
+        - name: "HorizontalFlip"
+          params:
+            p: 0.5
+        - name: "VerticalFlip"
+          params:
+            p: 0.2
+        - name: "Rotate"
+          params:
+            limit: 20
+            p: 0.5
+        - name: "Affine"
+          params:
+            translate_percent: 0.1
+            scale: [0.9, 1.1]
+            rotate: [-15, 15]
+            p: 0.4
+        - name: "ElasticTransform"
+          params:
+            alpha: 1
+            sigma: 50
+            p: 0.3
+        # Color and brightness transformations
+        - name: "RandomBrightnessContrast"
+          params:
+            brightness_limit: 0.2
+            contrast_limit: 0.2
+            p: 0.5
+        - name: "HueSaturationValue"
+          params:
+            hue_shift_limit: 10
+            sat_shift_limit: 15
+            val_shift_limit: 10
+            p: 0.4
+        - name: "RandomGamma"
+          params:
+            gamma_limit: [80, 120]
+            p: 0.3
+        - name: "CLAHE"
+          params:
+            clip_limit: 2.0
+            tile_grid_size: [8, 8]
+            p: 0.3
+        # Gaussian noise
+        - name: "GaussNoise"
+          params:
+            std_range: [0.1, 0.3]
+            p: 0.3
+        - name: "GaussianBlur"
+          params:
+            blur_limit: [1, 3]
+            p: 0.2
+        - name: "MotionBlur"
+          params:
+            blur_limit: 3
+            p: 0.2
+        # Pixel-level transformations
+        - name: "RandomShadow"
+          params:
+            shadow_roi: [0, 0.5, 1, 1]
+            num_shadows_limit: [1, 2]
+            shadow_dimension: 5
+            p: 0.3
+        # Random fog effect
+        - name: "RandomFog"
+          params:
+            fog_coef_range: [0.3, 0.7]
+            alpha_coef: 0.1
+            p: 0.3
+        # Grid distortion
+        - name: "GridDistortion"
+          params:
+            num_steps: 5
+            distort_limit: 0.1
+            p: 0.3
+        - name: "OpticalDistortion"
+          params:
+            distort_limit: 0.1
+            p: 0.3
+    val:
+      enabled: false          # No augmentation during validation
+
+# Validation configuration
+validation:
+  metrics:
+    - "dice"                  # Evaluation metrics
+    - "iou"
+    - "accuracy"
+    - "precision"
+    - "recall"
+    - "f1"
+
+# Experiment configuration
+experiment:
+  name: "baby_head_segmentation"  # Experiment name
+  description: "Baby head shape contour segmentation model training"  # Experiment description
+  tags:
+    - "segmentation"
+    - "baby_head"
+    - "medical"
+  
+  # Random seed
+  seed: 42
+  
+  # Device configuration
+  device: "mps"               # Device: auto, cpu, cuda, cuda:0, mps
+  mixed_precision: true       # Enable mixed precision training to improve speed
+  
+# Data loading optimization
+data_loading:
+  pin_memory: true            # Enable memory pinning to speed up GPU transfer
+  persistent_workers: true    # Keep worker processes to reduce startup overhead
+  prefetch_factor: 2          # Prefetch factor

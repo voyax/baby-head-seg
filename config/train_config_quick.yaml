@@ -1,0 +1,62 @@
+data:
+  mask_dir: data/masks
+  processed_dir: data/processed
+  source_dir: data/source
+experiment:
+  description: Baby head shape contour segmentation model training
+  device: auto
+  mixed_precision: true
+  name: baby_head_segmentation
+  seed: 42
+  tags:
+  - segmentation
+  - baby_head
+  - medical
+model:
+  activation: sigmoid
+  architecture: UNet
+  classes: 1
+  encoder_name: resnet34
+  encoder_weights: imagenet
+  image_size:
+  - 384
+  - 384
+  in_channels: 3
+training:
+  batch_size: 4
+  early_stopping:
+    enabled: true
+    min_delta: 0.001
+    patience: 15
+  epochs: 2
+  loss:
+    bce_weight: 0.5
+    dice_weight: 0.5
+    focal_alpha: 0.25
+    focal_gamma: 2.0
+    smooth: 0.000001
+    type: bce_dice
+  num_workers: 8
+  optimizer:
+    lr: 0.001
+    type: AdamW
+    weight_decay: 0.01
+  output_dir: outputs/train
+  save_every: 1
+  save_freq: 10
+  scheduler:
+    factor: 0.5
+    patience: 8
+    type: ReduceLROnPlateau
+validation:
+  metrics:
+  - dice
+  - iou
+  - accuracy
+  - precision
+  - recall
+  - f1
+data_loading:
+  pin_memory: true
+  persistent_workers: true
+  prefetch_factor: 2
