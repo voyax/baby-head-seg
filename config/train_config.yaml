@@ -19,7 +19,7 @@ model:
 # Training configuration
 training:
   epochs: 100                 # Training epochs
-  batch_size: 2               # Batch size (increased to improve GPU utilization)
+  batch_size: 8               # Batch size (increased to improve GPU utilization)
   num_workers: 4               # Data loader worker processes (adjusted to system recommended value)
   output_dir: "outputs/train" # Output directory
   save_freq: 10               # Save frequency (save every N epochs)
@@ -65,14 +65,14 @@ training:
         # Geometric transformations
         - name: "HorizontalFlip"
           params:
-            p: 0.5
+            p: 0.2
         - name: "VerticalFlip"
           params:
             p: 0.2
         - name: "Rotate"
           params:
             limit: 20
-            p: 0.5
+            p: 0.4
         - name: "Affine"
           params:
             translate_percent: 0.1
@@ -81,9 +81,9 @@ training:
             p: 0.4
         - name: "ElasticTransform"
           params:
-            alpha: 1
-            sigma: 50
-            p: 0.3
+            alpha: 0.5
+            sigma: 25
+            p: 0.2
         # Color and brightness transformations
         - name: "RandomBrightnessContrast"
           params:
@@ -98,49 +98,49 @@ training:
             p: 0.4
         - name: "RandomGamma"
           params:
-            gamma_limit: [80, 120]
+            gamma_limit: [90, 110]
             p: 0.3
         - name: "CLAHE"
           params:
             clip_limit: 2.0
             tile_grid_size: [8, 8]
-            p: 0.3
+            p: 0.2
         # Gaussian noise
         - name: "GaussNoise"
           params:
-            std_range: [0.1, 0.3]
-            p: 0.3
+            std_range: [0.05, 0.2]
+            p: 0.2
         - name: "GaussianBlur"
           params:
-            blur_limit: [1, 3]
+            blur_limit: [1, 2]
             p: 0.2
         - name: "MotionBlur"
           params:
-            blur_limit: 3
-            p: 0.2
+            blur_limit: 2
+            p: 0.1
         # Pixel-level transformations
         - name: "RandomShadow"
           params:
             shadow_roi: [0, 0.5, 1, 1]
             num_shadows_limit: [1, 2]
             shadow_dimension: 5
-            p: 0.3
+            p: 0.2
         # Random fog effect
         - name: "RandomFog"
           params:
-            fog_coef_range: [0.3, 0.7]
+            fog_coef_range: [0.3, 0.5]
             alpha_coef: 0.1
-            p: 0.3
+            p: 0.1
         # Grid distortion
         - name: "GridDistortion"
           params:
-            num_steps: 5
-            distort_limit: 0.1
-            p: 0.3
+            num_steps: 4
+            distort_limit: 0.05
+            p: 0.1
         - name: "OpticalDistortion"
           params:
-            distort_limit: 0.1
-            p: 0.3
+            distort_limit: 0.05
+            p: 0.1         
     val:
       enabled: false          # No augmentation during validation
 

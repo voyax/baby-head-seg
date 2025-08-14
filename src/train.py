@@ -386,6 +386,13 @@ class Trainer:
     def _should_early_stop(self, epoch):
         """
         Check if early stopping should be triggered
+        Standard early stopping: stop if no significant improvement for 'patience' consecutive epochs
+        
+        Args:
+            epoch: Current epoch number
+            
+        Returns:
+            bool: True if training should stop, False otherwise
         """
         early_stop_config = self.config['training'].get('early_stopping', {})
         
@@ -395,14 +402,56 @@ class Trainer:
         patience = early_stop_config.get('patience', 10)
         min_delta = early_stop_config.get('min_delta', 0.001)
         
-        if len(self.val_dices) < patience:
+        # Need at least patience+1 epochs to check for early stopping
+        if len(self.val_dices) <= patience:
             return False
         
-        # Check if there's improvement in recent patience epochs
+        # Get the best score from the last patience epochs
         recent_scores = self.val_dices[-patience:]
         best_recent = max(recent_scores)
         
-        return (self.best_dice - best_recent) < min_delta
+        # Get the best score from epochs before the patience window
+        historical_scores = self.val_dices[:-patience]
+        if len(historical_scores) == 0:
+            return False
+        best_historical = max(historical_scores)
+        
+        # Calculate improvement: positive means recent performance is better
+        improvement = best_recent - best_historical
+        
+        # Also track the overall best score and when it occurred
+        overall_best = max(self.val_dices)
+        overall_best_epoch = self.val_dices.index(overall_best)
+        epochs_since_overall_best = len(self.val_dices) - 1 - overall_best_epoch
+        
+        # Current score
+        current_score = self.val_dices[-1]
+        
+        self.logger.info(
+            f'Early stopping check - '
+            f'Overall best: {overall_best:.6f} (epoch {overall_best_epoch+1}), '
+            f'Current: {current_score:.6f}, '
+            f'Best recent ({patience} epochs): {best_recent:.6f}, '
+            f'Best historical: {best_historical:.6f}, '
+            f'Improvement: {improvement:.6f}, '
+            f'Min delta: {min_delta:.6f}, '
+            f'Epochs since overall best: {epochs_since_overall_best}, '
+            f'Patience: {patience}'
+        )
+        
+        # Trigger early stopping if:
+        # 1. No significant improvement in the last patience epochs compared to historical best
+        # 2. AND we've waited at least patience epochs since the overall best
+        should_stop = (improvement < min_delta) and (epochs_since_overall_best >= patience)
+        
+        if should_stop:
+            self.logger.info(
+                f'Early stopping triggered: '
+                f'improvement ({improvement:.6f}) < min_delta ({min_delta:.6f}) '
+                f'and {epochs_since_overall_best} epochs since overall best >= patience ({patience})'
+            )
+        
+        return should_stop
     
     def _save_training_history(self):
         """

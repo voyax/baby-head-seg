@@ -195,7 +195,7 @@ class SegmentationMetrics:
     
     def dice_coefficient(self, pred, target):
         """
-        Dice coefficient - Fixed version
+        Dice coefficient - Vectorized version
         """
         # If pred is logits, apply sigmoid; if already probabilities, use directly
         if pred.min() < 0 or pred.max() > 1:
@@ -204,25 +204,24 @@ class SegmentationMetrics:
         # Apply threshold
         pred_binary = (pred > self.threshold).float()
         
-        # Calculate Dice for each sample, then take average
-        batch_size = pred.shape[0]
-        dice_scores = []
+        # Flatten spatial dimensions but keep batch dimension
+        # Shape: [batch_size, -1]
+        pred_flat = pred_binary.view(pred_binary.shape[0], -1)
+        target_flat = target.view(target.shape[0], -1)
         
-        for i in range(batch_size):
-            pred_i = pred_binary[i].view(-1)
-            target_i = target[i].view(-1)
-            
-            intersection = (pred_i * target_i).sum()
-            union = pred_i.sum() + target_i.sum()
-            
-            dice = (2.0 * intersection + self.smooth) / (union + self.smooth)
-            dice_scores.append(dice.item())
+        # Vectorized calculation across batch
+        intersection = (pred_flat * target_flat).sum(dim=1)  # [batch_size]
+        union = pred_flat.sum(dim=1) + target_flat.sum(dim=1)  # [batch_size]
         
-        return sum(dice_scores) / len(dice_scores)
+        # Calculate Dice coefficient for each sample
+        dice = (2.0 * intersection + self.smooth) / (union + self.smooth)
+        
+        # Return mean across batch
+        return dice.mean().item()
     
     def iou_score(self, pred, target):
         """
-        IoU score - Fixed version
+        IoU score - Vectorized version
         """
         # If pred is logits, apply sigmoid; if already probabilities, use directly
         if pred.min() < 0 or pred.max() > 1:
@@ -231,48 +230,59 @@ class SegmentationMetrics:
         # Apply threshold
         pred_binary = (pred > self.threshold).float()
         
-        # Calculate IoU for each sample, then take average
-        batch_size = pred.shape[0]
-        iou_scores = []
+        # Flatten spatial dimensions but keep batch dimension
+        # Shape: [batch_size, -1]
+        pred_flat = pred_binary.view(pred_binary.shape[0], -1)
+        target_flat = target.view(target.shape[0], -1)
         
-        for i in range(batch_size):
-            pred_i = pred_binary[i].view(-1)
-            target_i = target[i].view(-1)
-            
-            intersection = (pred_i * target_i).sum()
-            union = pred_i.sum() + target_i.sum() - intersection
-            
-            iou = (intersection + self.smooth) / (union + self.smooth)
-            iou_scores.append(iou.item())
+        # Vectorized calculation across batch
+        intersection = (pred_flat * target_flat).sum(dim=1)  # [batch_size]
+        union = pred_flat.sum(dim=1) + target_flat.sum(dim=1) - intersection  # [batch_size]
         
-        return sum(iou_scores) / len(iou_scores)
+        # Calculate IoU for each sample
+        iou = (intersection + self.smooth) / (union + self.smooth)
+        
+        # Return mean across batch
+        return iou.mean().item()
     
     def pixel_accuracy(self, pred, target):
         """
-        Pixel accuracy
+        Pixel accuracy - Vectorized version
         """
         pred = (torch.sigmoid(pred) > self.threshold).float()
         
-        correct = (pred == target).sum()
-        total = target.numel()
+        # Flatten spatial dimensions but keep batch dimension
+        pred_flat = pred.view(pred.shape[0], -1)
+        target_flat = target.view(target.shape[0], -1)
         
-        accuracy = correct.float() / total
-        return accuracy.item()
+        # Calculate accuracy for each sample
+        correct = (pred_flat == target_flat).sum(dim=1).float()  # [batch_size]
+        total = target_flat.shape[1]  # number of pixels per sample
+        
+        accuracy = correct / total  # [batch_size]
+        return accuracy.mean().item()
     
     def precision_recall(self, pred, target):
         """
-        Precision and recall
+        Precision and recall - Vectorized version
         """
         pred = (torch.sigmoid(pred) > self.threshold).float()
         
-        tp = (pred * target).sum()
-        fp = (pred * (1 - target)).sum()
-        fn = ((1 - pred) * target).sum()
+        # Flatten spatial dimensions but keep batch dimension
+        pred_flat = pred.view(pred.shape[0], -1)
+        target_flat = target.view(target.shape[0], -1)
         
+        # Calculate TP, FP, FN for each sample
+        tp = (pred_flat * target_flat).sum(dim=1)  # [batch_size]
+        fp = (pred_flat * (1 - target_flat)).sum(dim=1)  # [batch_size]
+        fn = ((1 - pred_flat) * target_flat).sum(dim=1)  # [batch_size]
+        
+        # Calculate precision and recall for each sample
         precision = (tp + self.smooth) / (tp + fp + self.smooth)
         recall = (tp + self.smooth) / (tp + fn + self.smooth)
         
-        return precision.item(), recall.item()
+        # Return mean across batch
+        return precision.mean().item(), recall.mean().item()
     
     def f1_score(self, pred, target):
         """
