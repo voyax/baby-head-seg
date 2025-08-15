@@ -23,9 +23,10 @@ help:
 	@echo "  split        - Re-split dataset (random seed)"
 	@echo "  analyze      - Analyze dataset statistics"
 	@echo ""
-	@echo "Debug Tools:"
-	@echo "  debug-val    - Debug validation set issues"
+	@echo "Development:"
 	@echo "  tensorboard  - Start TensorBoard"
+	@echo "  status       - Show project status"
+	@echo "  test         - Test environment"
 	@echo ""
 
 # Install dependencies
@@ -75,10 +76,10 @@ train:
 	@echo "Starting model training..."
 	python src/train.py --config config/train_config.yaml
 
-# Quick training
+# Quick training (lightweight config)
 train-quick:
 	@echo "Starting quick training..."
-	python src/train.py --config config/train_config_quick.yaml
+	python src/train.py --config config/lightweight_config.yaml
 
 # Batch inference
 inference:
@@ -108,20 +109,9 @@ demo-quick:
 	@echo "Running quick demo..."
 	python demo.py --quick
 
-# Custom epochs demo
-demo-epochs:
-	@echo "Running custom epochs demo (10 epochs)..."
-	python demo.py --epochs 10
 
-# Skip training demo
-demo-inference:
-	@echo "Skip training, inference only demo..."
-	python demo.py --skip_train
 
-# Debug validation set
-debug-val:
-	@echo "Debugging validation set issues..."
-	python debug_validation.py
+
 
 # Start TensorBoard
 tensorboard:

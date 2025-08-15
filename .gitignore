@@ -195,3 +195,5 @@ target/
 *.patch
 
 data/
+
+!web/**/*.onnx
